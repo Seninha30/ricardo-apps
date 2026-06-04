@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vistorias Técnicas – Relatórios Offline Profissionais</title>
+  <meta name="description" content="App para inspetores e auditores. Colete dados em campo, gere relatórios PDF com assinatura digital e exporte para Excel — tudo offline." />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue:   #1a3a6b;
+      --blue2:  #1e4da0;
+      --accent: #f59e0b;
+      --green:  #16a34a;
+      --text:   #1e293b;
+      --muted:  #64748b;
+      --bg:     #f8fafc;
+      --white:  #ffffff;
+      --card:   #ffffff;
+      --border: #e2e8f0;
+      --radius: 14px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.6;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--blue);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2rem; height: 60px;
+    }
+    .nav-brand { color: #fff; font-weight: 700; font-size: 1.1rem; display: flex; align-items: center; gap: .5rem; }
+    .nav-brand span { font-size: 1.4rem; }
+    .nav-links { display: flex; gap: 1.5rem; }
+    .nav-links a { color: rgba(255,255,255,.85); text-decoration: none; font-size: .9rem; transition: color .2s; }
+    .nav-links a:hover { color: #fff; }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(135deg, var(--blue) 0%, var(--blue2) 60%, #2563eb 100%);
+      color: #fff;
+      padding: 5rem 2rem 4rem;
+      text-align: center;
+    }
+    .hero h1 { font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 800; line-height: 1.15; max-width: 750px; margin: 0 auto .75rem; }
+    .hero h1 em { color: var(--accent); font-style: normal; }
+    .hero p { font-size: 1.15rem; opacity: .9; max-width: 560px; margin: 0 auto 2rem; }
+    .hero-cta { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .btn-primary {
+      background: var(--accent); color: var(--blue); font-weight: 700; font-size: 1rem;
+      padding: .85rem 2rem; border-radius: 50px; text-decoration: none;
+      transition: transform .15s, box-shadow .15s;
+      display: inline-flex; align-items: center; gap: .5rem;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+    .btn-ghost {
+      background: transparent; color: #fff; font-weight: 600; font-size: 1rem;
+      padding: .85rem 2rem; border-radius: 50px; text-decoration: none;
+      border: 2px solid rgba(255,255,255,.5); transition: border-color .2s;
+    }
+    .btn-ghost:hover { border-color: #fff; }
+
+    .phones {
+      display: flex; justify-content: center; gap: 1.5rem; margin-top: 3.5rem; flex-wrap: wrap;
+    }
+    .phone-frame {
+      width: 180px; background: #0f172a; border-radius: 28px; padding: 8px;
+      box-shadow: 0 24px 48px rgba(0,0,0,.45);
+    }
+    .phone-frame img { width: 100%; border-radius: 22px; display: block; }
+    .phone-label { color: rgba(255,255,255,.6); font-size: .75rem; text-align: center; margin-top: .4rem; }
+
+    /* ── SECTIONS ── */
+    section { padding: 5rem 2rem; }
+    .section-title { text-align: center; margin-bottom: 3rem; }
+    .section-title h2 { font-size: clamp(1.6rem, 4vw, 2.2rem); font-weight: 800; color: var(--blue); }
+    .section-title p { color: var(--muted); margin-top: .5rem; font-size: 1rem; max-width: 520px; margin-left: auto; margin-right: auto; }
+
+    /* ── HOW IT WORKS ── */
+    #como-funciona { background: var(--white); }
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 2rem; max-width: 960px; margin: 0 auto; }
+    .step-card {
+      background: var(--bg); border-radius: var(--radius); padding: 2rem 1.5rem;
+      text-align: center; border: 1px solid var(--border);
+    }
+    .step-num {
+      width: 48px; height: 48px; border-radius: 50%;
+      background: var(--blue); color: #fff;
+      font-weight: 800; font-size: 1.1rem;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 1rem;
+    }
+    .step-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: .4rem; color: var(--blue); }
+    .step-card p { font-size: .9rem; color: var(--muted); }
+
+    /* ── FEATURES ── */
+    #funcionalidades { background: var(--bg); }
+    .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; max-width: 960px; margin: 0 auto; }
+    .feat-card {
+      background: var(--card); border-radius: var(--radius); padding: 1.75rem;
+      border: 1px solid var(--border); display: flex; gap: 1rem; align-items: flex-start;
+    }
+    .feat-icon { font-size: 1.8rem; flex-shrink: 0; }
+    .feat-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: .3rem; color: var(--blue); }
+    .feat-card p { font-size: .875rem; color: var(--muted); }
+
+    /* ── PLANS ── */
+    #planos { background: var(--white); }
+    .plans { display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap; max-width: 900px; margin: 0 auto; }
+    .plan-card {
+      flex: 1; min-width: 230px; max-width: 280px;
+      background: var(--card); border-radius: var(--radius);
+      border: 2px solid var(--border); padding: 2rem 1.5rem; text-align: center;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .plan-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,.1); }
+    .plan-card.highlight { border-color: var(--blue2); box-shadow: 0 8px 24px rgba(30,77,160,.2); }
+    .plan-badge { background: var(--blue2); color: #fff; font-size: .75rem; font-weight: 700; padding: .2rem .75rem; border-radius: 50px; display: inline-block; margin-bottom: .75rem; }
+    .plan-name { font-weight: 800; font-size: 1.1rem; color: var(--blue); }
+    .plan-price { font-size: 2.4rem; font-weight: 800; color: var(--text); margin: .5rem 0 .1rem; }
+    .plan-price span { font-size: 1rem; font-weight: 400; color: var(--muted); }
+    .plan-desc { font-size: .85rem; color: var(--muted); margin-bottom: 1.25rem; }
+    .plan-features { list-style: none; text-align: left; margin-bottom: 1.5rem; }
+    .plan-features li { font-size: .875rem; padding: .3rem 0; color: var(--text); display: flex; align-items: center; gap: .5rem; }
+    .plan-features li::before { content: '✓'; color: var(--green); font-weight: 800; flex-shrink: 0; }
+    .btn-plan {
+      display: block; width: 100%; padding: .75rem; border-radius: 50px;
+      background: var(--blue2); color: #fff; font-weight: 700; text-decoration: none;
+      font-size: .9rem; transition: background .2s;
+    }
+    .btn-plan:hover { background: var(--blue); }
+
+    /* ── SUPPORT / CONTACT ── */
+    #suporte { background: var(--bg); }
+    .support-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; max-width: 860px; margin: 0 auto; }
+    .support-card { background: var(--card); border-radius: var(--radius); padding: 2rem; border: 1px solid var(--border); }
+    .support-card h3 { font-size: 1rem; font-weight: 700; color: var(--blue); margin-bottom: 1rem; }
+    .faq-item { margin-bottom: 1rem; }
+    .faq-item summary { font-weight: 600; font-size: .9rem; cursor: pointer; color: var(--text); padding: .5rem 0; }
+    .faq-item p { font-size: .875rem; color: var(--muted); padding: .5rem 0 0 .5rem; }
+    .contact-info { display: flex; flex-direction: column; gap: .75rem; }
+    .contact-row { display: flex; align-items: center; gap: .75rem; font-size: .9rem; }
+    .contact-row a { color: var(--blue2); text-decoration: none; }
+    .contact-row a:hover { text-decoration: underline; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--blue); color: rgba(255,255,255,.8);
+      padding: 2.5rem 2rem; text-align: center;
+    }
+    footer .footer-links { display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap; margin-bottom: 1rem; }
+    footer .footer-links a { color: rgba(255,255,255,.8); text-decoration: none; font-size: .9rem; }
+    footer .footer-links a:hover { color: #fff; }
+    footer p { font-size: .8rem; opacity: .6; }
+
+    /* ── PRIVACY PAGE ── */
+    #privacidade { background: var(--white); }
+    .privacy-content { max-width: 760px; margin: 0 auto; font-size: .9rem; color: var(--text); }
+    .privacy-content h3 { font-size: 1rem; font-weight: 700; color: var(--blue); margin: 1.5rem 0 .5rem; }
+    .privacy-content p { margin-bottom: .75rem; }
+    .privacy-content ul { padding-left: 1.25rem; margin-bottom: .75rem; }
+    .privacy-content li { margin-bottom: .3rem; }
+
+    @media (max-width: 600px) {
+      nav { padding: 0 1rem; }
+      .nav-links { display: none; }
+      section { padding: 3.5rem 1.25rem; }
+      .hero { padding: 3.5rem 1.25rem 3rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand"><span>📋</span> Vistorias Técnicas</div>
+  <div class="nav-links">
+    <a href="#como-funciona">Como funciona</a>
+    <a href="#funcionalidades">Recursos</a>
+    <a href="#planos">Planos</a>
+    <a href="#suporte">Suporte</a>
+    <a href="#privacidade">Privacidade</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <h1>Inspeções Técnicas em Campo.<br/><em>Relatórios PDF em segundos.</em></h1>
+  <p>Colete dados, fotos e assinaturas digitais offline. Gere laudos profissionais e compartilhe via WhatsApp — sem internet, sem papelada.</p>
+  <div class="hero-cta">
+    <a href="#planos" class="btn-primary">▶ Disponível na Google Play</a>
+    <a href="#como-funciona" class="btn-ghost">Ver como funciona</a>
+  </div>
+
+  <div class="phones">
+    <div>
+      <div class="phone-frame">
+        <img src="imagem telas vistoria/WhatsApp Image 2026-06-04 at 12.47.39.jpeg" alt="Painel de vistorias" />
+      </div>
+      <div class="phone-label">Painel</div>
+    </div>
+    <div>
+      <div class="phone-frame">
+        <img src="imagem telas vistoria/WhatsApp Image 2026-06-04 at 12.48.17.jpeg" alt="Nova vistoria" />
+      </div>
+      <div class="phone-label">Nova Vistoria</div>
+    </div>
+    <div>
+      <div class="phone-frame">
+        <img src="imagem telas vistoria/WhatsApp Image 2026-06-04 at 12.48.55.jpeg" alt="Assinatura digital" />
+      </div>
+      <div class="phone-label">Assinatura Digital</div>
+    </div>
+    <div>
+      <div class="phone-frame">
+        <img src="imagem telas vistoria/WhatsApp Image 2026-06-04 at 12.49.13.jpeg" alt="Central de relatórios" />
+      </div>
+      <div class="phone-label">Relatórios</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="como-funciona">
+  <div class="section-title">
+    <h2>Como Funciona</h2>
+    <p>Do campo ao laudo certificado em 4 passos simples, mesmo sem conexão.</p>
+  </div>
+  <div class="steps">
+    <div class="step-card">
+      <div class="step-num">1</div>
+      <h3>Crie a Vistoria</h3>
+      <p>Preencha o cabeçalho: título, inspetor, cliente e local. O GPS registra a prova de presença automaticamente.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">2</div>
+      <h3>Preencha o Checklist</h3>
+      <p>Use IA para sugerir itens pelo tipo de vistoria (Veicular, Obra, Extintor) ou adicione manualmente com fotos.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">3</div>
+      <h3>Emita o Parecer</h3>
+      <p>Defina Aprovado, Restrições ou Reprovado. Colete a assinatura digital do inspetor e do cliente em tela.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">4</div>
+      <h3>Gere e Compartilhe</h3>
+      <p>Salve offline e gere o PDF com sua marca. Compartilhe via WhatsApp ou exporte consolidados em Excel/CSV.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="funcionalidades">
+  <div class="section-title">
+    <h2>Recursos do App</h2>
+    <p>Tudo que um inspetor profissional precisa, disponível offline.</p>
+  </div>
+  <div class="features">
+    <div class="feat-card">
+      <div class="feat-icon">📍</div>
+      <div>
+        <h3>Prova de Presença em Loco</h3>
+        <p>Coordenadas GPS capturadas e registradas no laudo como comprovação jurídica para cliente e seguradora.</p>
+      </div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">🤖</div>
+      <div>
+        <h3>Checklist Sugerido por IA</h3>
+        <p>Informe o tipo de vistoria e a IA gera automaticamente os itens do checklist adequados.</p>
+      </div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">✍️</div>
+      <div>
+        <h3>Assinatura Digital em Tela</h3>
+        <p>Inspetor e cliente assinam diretamente na tela do celular. Assinatura gravada no PDF final.</p>
+      </div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">📄</div>
+      <div>
+        <h3>Relatório PDF com Identidade Visual</h3>
+        <p>Personalize cor, logotipo e cláusulas fixas do laudo. Gere PDFs ilimitados com a sua marca.</p>
+      </div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">📅</div>
+      <div>
+        <h3>Agenda de Retorno e Re-vistoria</h3>
+        <p>Agende datas de expiração e re-vistorias. Monitore pendências de revisão diretamente no painel.</p>
+      </div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">📊</div>
+      <div>
+        <h3>Central de Relatórios</h3>
+        <p>Exporte consolidados filtrados por tipo, cliente ou período em PDF-lista ou Excel (CSV) com um toque.</p>
+      </div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">🔒</div>
+      <div>
+        <h3>Backup e Sincronização Local</h3>
+        <p>Exporte um arquivo unificado (.vpro) para Google Drive, WhatsApp ou e-mail. Migre de aparelho sem perder nada.</p>
+      </div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">📶</div>
+      <div>
+        <h3>100% Offline</h3>
+        <p>Todos os dados são salvos localmente. Sem dependência de internet para coletar, gerar ou exportar relatórios.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PLANS -->
+<section id="planos">
+  <div class="section-title">
+    <h2>Planos e Preços</h2>
+    <p>Monetize suas inspeções sem burocracia. Faturamento seguro via Google Play Store.</p>
+  </div>
+  <div class="plans">
+
+    <div class="plan-card">
+      <div class="plan-name">Individual</div>
+      <div class="plan-price">R$ 29<span>/mês</span></div>
+      <div class="plan-desc">Para inspetores autônomos.</div>
+      <ul class="plan-features">
+        <li>Relatórios PDF ilimitados</li>
+        <li>Assinatura digital</li>
+        <li>Suporte offline total</li>
+        <li>1 template incluso</li>
+        <li>Compartilhamento WhatsApp</li>
+      </ul>
+      <a href="#" class="btn-plan">Assinar Individual</a>
+    </div>
+
+    <div class="plan-card highlight">
+      <div class="plan-badge">Mais Popular</div>
+      <div class="plan-name">Profissional</div>
+      <div class="plan-price">R$ 59<span>/mês</span></div>
+      <div class="plan-desc">PDFs ilimitados e assinaturas completas.</div>
+      <ul class="plan-features">
+        <li>Relatórios PDF ilimitados</li>
+        <li>Assinatura digital em tela</li>
+        <li>Suporte offline total</li>
+        <li>3 templates (Obra, Carro, Extintor)</li>
+        <li>Compartilhamento WhatsApp</li>
+        <li>Backup automático</li>
+        <li>Exportação em lote</li>
+      </ul>
+      <a href="#" class="btn-plan">Ativar Profissional — R$ 59</a>
+    </div>
+
+    <div class="plan-card">
+      <div class="plan-name">Corporativo</div>
+      <div class="plan-price">R$ 149<span>/mês</span></div>
+      <div class="plan-desc">Para equipes e empresas de inspeção.</div>
+      <ul class="plan-features">
+        <li>Tudo do Profissional</li>
+        <li>Múltiplos usuários</li>
+        <li>Templates personalizados</li>
+        <li>Recuperação completa ao migrar</li>
+        <li>Suporte prioritário</li>
+      </ul>
+      <a href="#" class="btn-plan">Assinar Corporativo</a>
+    </div>
+
+  </div>
+  <p style="text-align:center; margin-top:1.5rem; font-size:.85rem; color:var(--muted);">
+    🔒 Faturamento oficial processado com segurança pela carteira Google Play
+  </p>
+</section>
+
+<!-- SUPPORT -->
+<section id="suporte">
+  <div class="section-title">
+    <h2>Suporte e Contato</h2>
+    <p>Estamos aqui para ajudar. Encontre respostas rápidas ou entre em contato direto.</p>
+  </div>
+  <div class="support-grid">
+    <div class="support-card">
+      <h3>Perguntas Frequentes</h3>
+
+      <details class="faq-item">
+        <summary>O app funciona sem internet?</summary>
+        <p>Sim. Todos os dados são salvos localmente no seu dispositivo. Você pode criar vistorias, gerar PDFs e exportar relatórios sem nenhuma conexão.</p>
+      </details>
+
+      <details class="faq-item">
+        <summary>Como faço backup dos meus dados?</summary>
+        <p>Nos Ajustes, use "Backup e Sincronização Local" para exportar um arquivo .vpro unificado. Salve no Google Drive, WhatsApp ou e-mail e restaure quando precisar.</p>
+      </details>
+
+      <details class="faq-item">
+        <summary>Posso personalizar o PDF com minha logo?</summary>
+        <p>Sim. Em Ajustes → Identidade Visual do PDF você define a cor principal, faz upload do logotipo e insere cláusulas fixas que aparecem em todos os laudos.</p>
+      </details>
+
+      <details class="faq-item">
+        <summary>Como o faturamento funciona?</summary>
+        <p>O pagamento é processado pela carteira oficial do Google Play. O Google transfere os valores diretamente para a conta bancária cadastrada no Play Console, deduzindo a taxa padrão de distribuição.</p>
+      </details>
+
+      <details class="faq-item">
+        <summary>Posso cancelar a assinatura a qualquer momento?</summary>
+        <p>Sim. Cancele diretamente pela Play Store em Assinaturas, sem multa ou burocracia.</p>
+      </details>
+    </div>
+
+    <div class="support-card">
+      <h3>Fale Conosco</h3>
+      <div class="contact-info">
+        <div class="contact-row">
+          <span>✉️</span>
+          <div>
+            <strong>E-mail de Suporte</strong><br/>
+            <a href="mailto:ricardoapps2025@gmail.com">ricardoapps2025@gmail.com</a>
+          </div>
+        </div>
+        <div class="contact-row">
+          <span>⏱️</span>
+          <div>
+            <strong>Tempo de Resposta</strong><br/>
+            <span style="color:var(--muted)">Até 48 horas úteis</span>
+          </div>
+        </div>
+        <div class="contact-row">
+          <span>📋</span>
+          <div>
+            <strong>Ao reportar um problema, inclua:</strong><br/>
+            <span style="color:var(--muted); font-size:.85rem">Modelo do aparelho, versão do Android e uma descrição do que aconteceu.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRIVACY POLICY -->
+<section id="privacidade">
+  <div class="section-title">
+    <h2>Política de Privacidade</h2>
+    <p>Última atualização: 04 de junho de 2026</p>
+  </div>
+  <div class="privacy-content">
+
+    <h3>1. Informações que Coletamos</h3>
+    <p>O aplicativo <strong>Vistorias Técnicas</strong> coleta e processa apenas os dados necessários para o funcionamento das funcionalidades de inspeção:</p>
+    <ul>
+      <li><strong>Dados de localização (GPS):</strong> Coletados no momento da criação de uma nova vistoria para registrar a prova de presença em campo. Os dados de localização são armazenados exclusivamente no dispositivo do usuário e incluídos no relatório PDF gerado.</li>
+      <li><strong>Fotos e imagens:</strong> Capturadas pela câmera do dispositivo durante o preenchimento do checklist, salvas localmente no armazenamento interno do app.</li>
+      <li><strong>Assinaturas digitais:</strong> Coletadas em tela pelo inspetor e cliente, armazenadas localmente e incorporadas ao PDF do laudo.</li>
+      <li><strong>Dados de faturamento:</strong> Processados exclusivamente pela Google Play Billing. Não temos acesso a dados de cartão de crédito ou informações bancárias do usuário.</li>
+    </ul>
+
+    <h3>2. Como Usamos as Informações</h3>
+    <p>Todos os dados coletados são usados exclusivamente para:</p>
+    <ul>
+      <li>Gerar os relatórios e laudos técnicos em PDF no dispositivo do usuário;</li>
+      <li>Registrar a comprovação de presença geolocalizada nas vistorias;</li>
+      <li>Permitir o backup e a restauração do histórico de vistorias pelo próprio usuário.</li>
+    </ul>
+    <p>Não compartilhamos, vendemos ou transmitimos dados pessoais a terceiros para fins de marketing ou análise.</p>
+
+    <h3>3. Armazenamento dos Dados</h3>
+    <p>O aplicativo opera em modo offline. Todos os dados (vistorias, fotos, assinaturas, configurações) são armazenados localmente no dispositivo do usuário, no diretório privado do aplicativo. Nenhum dado é transmitido automaticamente para servidores externos.</p>
+    <p>O backup (.vpro) é gerado pelo usuário sob demanda e compartilhado por canais de sua própria escolha (Google Drive, e-mail, WhatsApp). O desenvolvedor não tem acesso a esses arquivos.</p>
+
+    <h3>4. Permissões Utilizadas</h3>
+    <ul>
+      <li><strong>ACCESS_FINE_LOCATION / ACCESS_COARSE_LOCATION:</strong> Para capturar coordenadas GPS no momento da criação de uma vistoria, como prova de presença.</li>
+      <li><strong>CAMERA:</strong> Para fotografar itens do checklist durante a inspeção de campo.</li>
+      <li><strong>READ/WRITE_EXTERNAL_STORAGE:</strong> Para salvar e recuperar os arquivos de backup (.vpro) e exportar PDFs e planilhas para o armazenamento do dispositivo.</li>
+    </ul>
+
+    <h3>5. Direitos do Usuário (LGPD)</h3>
+    <p>Em conformidade com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018), o usuário tem direito a:</p>
+    <ul>
+      <li>Acessar todos os dados armazenados (disponíveis diretamente no app);</li>
+      <li>Excluir seus dados a qualquer momento, desinstalando o aplicativo ou apagando os dados do app nas configurações do Android;</li>
+      <li>Exportar seus dados no formato .vpro (backup local).</li>
+    </ul>
+
+    <h3>6. Uso por Menores</h3>
+    <p>Este aplicativo é destinado exclusivamente a uso profissional por inspetores, auditores e técnicos de campo. Não é direcionado a menores de 18 anos.</p>
+
+    <h3>7. Contato</h3>
+    <p>Para dúvidas sobre esta política ou sobre o tratamento de seus dados, entre em contato:<br/>
+    <a href="mailto:ricardoapps2025@gmail.com">ricardoapps2025@gmail.com</a></p>
+
+    <h3>8. Alterações nesta Política</h3>
+    <p>Podemos atualizar esta Política de Privacidade periodicamente. Notificaremos sobre mudanças significativas por meio de uma notificação no próprio aplicativo. O uso continuado do app após as alterações constitui aceite da nova política.</p>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-links">
+    <a href="#como-funciona">Como Funciona</a>
+    <a href="#funcionalidades">Recursos</a>
+    <a href="#planos">Planos</a>
+    <a href="#suporte">Suporte</a>
+    <a href="#privacidade">Política de Privacidade</a>
+  </div>
+  <p>© 2026 Vistorias Técnicas. Todos os direitos reservados.</p>
+</footer>
+
+</body>
+</html>
